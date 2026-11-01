@@ -17,6 +17,7 @@ MAX_GAP  = 10      # interpolate NaN gaps up to this many seconds; longer gaps a
 WINDOW   = 180     # convolution window: 180 s = 3 min of past power influences current HR
 POLY_DEG = 10      # degree of the polynomial used to smooth the raw kernel
 HR_MAX   = 186     # this rider's true max HR; samples above this are sensor errors dropped
+MIN_ROWS = 1800    # drop whole sessions shorter than this many rows (~30 min @1Hz)
 
 # model 
 TARGET = "heart_rate"                        # PHR predicts heart rate
@@ -31,11 +32,9 @@ XGB_PARAMS = dict(
 # columns fed to XGBoost. convolved_pedal_power is the headline feature
 FEATURES = [
     "convolved_pedal_power",
-
     "elevation", "distance", "speed", "cadence", "temperature",
 
     "grade", "slope_rolling", "slope_change", "altitude_change", "altitude_rolling",
-
     "cumulative_power", "cumulative_hr", "cumulative_gain", "duration_s",
 
     "avg_power_10min", 

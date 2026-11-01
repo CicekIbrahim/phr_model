@@ -28,8 +28,19 @@ def main(reload=False):
     for d in (config.PROCESSED, config.FIG_DIR, config.TAB_DIR):
         d.mkdir(parents=True, exist_ok=True)
 
-    # 1. load + drop sensor error HR spikes
+    # 1. load raw sessions
     raw = get_raw(reload)
+
+    # 1b. drop whole sessions shorter than MIN_ROWS rows.
+    counts = raw.groupby("session_id").size()
+    short = counts[counts < config.MIN_ROWS]
+    if len(short):
+        print(f"1b. dropping {len(short)} short session(s) (< {config.MIN_ROWS} rows): "
+              + ", ".join(f"{sid}:{n}" for sid, n in short.items()))
+        raw = raw[~raw["session_id"].isin(short.index)].copy()
+    print(f"   {raw['session_id'].nunique()} sessions kept, {len(raw)} raw rows")
+
+    # drop sensor error HR spikes
     raw = raw[~(raw["heart_rate"] > config.HR_MAX)]
 
     # 2. PHR methodology: trim, interpolate, convolve per session
