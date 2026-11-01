@@ -5,3 +5,9 @@ data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+
+.venv/
+.vscode/
+__pycache__/
+*.py[cod]
+.DS_Store
