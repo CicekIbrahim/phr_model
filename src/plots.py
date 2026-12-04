@@ -7,7 +7,7 @@ matplotlib.use("Agg")                 # render to file, no screen needed
 import matplotlib.pyplot as plt
 
 
-def plot_kernel(raw, smooth, path, poly_degree):
+def plot_kernel(raw, smooth, path, poly_degree, target_label="heart rate", model_name="PHR"):
     """Kernel curve: raw 180 coefficients + smoothed polynomial"""
     x = np.arange(len(raw))           # seconds into the past (0 = now)
     plt.figure(figsize=(7, 4))
@@ -16,8 +16,8 @@ def plot_kernel(raw, smooth, path, poly_degree):
     plt.axhline(0, color="k", lw=0.5)
     plt.gca().invert_xaxis()          
     plt.xlabel("seconds into the past")
-    plt.ylabel("weight on current HR")
-    plt.title("PHR convolution kernel")
+    plt.ylabel(f"weight on current {target_label}")
+    plt.title(f"{model_name} convolution kernel")
     plt.legend()
     plt.tight_layout()
     plt.savefig(path, dpi=140)
@@ -40,12 +40,12 @@ def _barh(importance, path, xlabel, title):
     plt.close()
 
 
-def plot_importance(importance, path):
+def plot_importance(importance, path, target_label="heart rate"):
     """XGBoost built-in importance."""
-    _barh(importance, path, "XGBoost importance", "Feature importance (target: heart rate)")
+    _barh(importance, path, "XGBoost importance", f"Feature importance (target: {target_label})")
 
 
-def plot_shap(importance, path):
-    """SHAP importance: mean absolute effect on predicted heart rate in bpm."""
-    _barh(importance, path, "mean |SHAP value|  (bpm)",
-          "Feature importance (SHAP, target: heart rate)")
+def plot_shap(importance, path, target_label="heart rate", unit="bpm"):
+    """SHAP importance: mean absolute effect on the predicted target, in its unit."""
+    _barh(importance, path, f"mean |SHAP value|  ({unit})",
+          f"Feature importance (SHAP, target: {target_label})")

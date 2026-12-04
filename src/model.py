@@ -33,12 +33,17 @@ def shap_importance(model, X, sample=100000, seed=42):
     return mean_abs.sort_values()
 
 
-def time_split_eval(df, features, target, params, test_frac=0.2):
+def time_split_eval(df, features, target, params, test_frac=0.2, kernel=None):
     """Honest score: train on the earliest sessions test on the latest ones.
+
+    kernel: None uses the convolved_pedal_power in df; a kernel.TrainKernel
+    rebuilds it from a kernel fitted on the earliest (training) sessions only.
     """
     order = df.groupby("session_id")["timestamp"].min().sort_values().index.tolist()
     n_test = max(1, round(len(order) * test_frac))
     test_ids = set(order[-n_test:])                       # the latest sessions
+    if kernel is not None:
+        df = df.assign(convolved_pedal_power=kernel.cpp_for(order[:-n_test]))
 
     train = df[~df["session_id"].isin(test_ids)]
     test = df[df["session_id"].isin(test_ids)]

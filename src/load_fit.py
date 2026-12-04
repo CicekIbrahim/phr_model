@@ -1,7 +1,9 @@
 """
-load_fit.py: read Tymewear FIT files into one DataFrame
+load_fit.py: read FIT files into one DataFrame
 
-One row per recorded second one session_id per file. Loads the signals the model needs plus GPS
+One row per recorded second, one session_id per file. Loads the standard signals
+(power, heart rate, cadence, altitude, speed, distance, temperature) plus GPS.
+Device-specific fields (e.g. a breathing sensor) are added with extra_fields.
 """
 from pathlib import Path
 import pandas as pd
@@ -22,12 +24,16 @@ FIELD_MAP = {
 SEMICIRCLE_TO_DEG = 180 / 2**31      # FIT stores GPS as "semicircles"
 
 
-def read_fit(path) -> pd.DataFrame:
-    """Read one .fit file's record messages into a DataFrame with our columns + GPS."""
+def read_fit(path, extra_fields=None) -> pd.DataFrame:
+    """Read one .fit file's record messages into a DataFrame with our columns + GPS.
+
+    extra_fields: {fit_field_name: column_name} on top of FIELD_MAP.
+    """
     rows = [{d.name: d.value for d in m} for m in FitFile(str(path)).get_messages("record")]
     raw = pd.DataFrame(rows)
 
-    keep = {src: dst for src, dst in FIELD_MAP.items() if src in raw.columns}
+    field_map = {**FIELD_MAP, **(extra_fields or {})}
+    keep = {src: dst for src, dst in field_map.items() if src in raw.columns}
     df = raw[list(keep)].rename(columns=keep)
     for c in df.columns:
         if c != "timestamp":
@@ -42,14 +48,14 @@ def read_fit(path) -> pd.DataFrame:
     return df
 
 
-def load_dir(directory) -> pd.DataFrame:
+def load_dir(directory, extra_fields=None) -> pd.DataFrame:
     """Read every .fit file in a folder, tag each with a session_id, stack them."""
     files = sorted(Path(directory).glob("*.fit"))
     if not files:
         raise FileNotFoundError(f"No .fit files in {directory}")
     frames = []
     for sid, f in enumerate(files):
-        df = read_fit(f)
+        df = read_fit(f, extra_fields)
         df["session_id"] = sid           # 0,1,2,... one per file, in date order
         df["session_file"] = f.name
         frames.append(df)

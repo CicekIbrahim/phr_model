@@ -121,4 +121,52 @@ A+B+C & 37 & $0.895$ (0.078) & $4.67$ (1.65) \\
 \end{figure}
 \clearpage
 
+\section*{Run 2026-12-04: PHR model, leave-one-day-out (40 train, 1 test, 41 folds)}
+\begin{tabular}{lrrr}
+\toprule
+Setup & \#feat & $R^2$ median (IQR) & MAE bpm median (IQR) \\
+\midrule
+A & 6 & $0.866$ (0.100) & $5.23$ (1.93) \\
+A+B & 26 & $0.876$ (0.095) & $4.79$ (2.15) \\
+A+C & 16 & $0.850$ (0.162) & $5.40$ (2.44) \\
+A+B+C & 36 & $0.888$ (0.137) & $4.76$ (2.11) \\
+\bottomrule
+\end{tabular}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.49\textwidth]{pdf_mae_2026-12-04.png}
+\includegraphics[width=0.49\textwidth]{pdf_r2_2026-12-04.png}
+\caption{Per-day MAE and $R^2$ distributions, 2026-12-04. R$^2$ axis clipped at -0.5.}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\textwidth]{metric_vs_duration_2026-12-04.png}
+\caption{Per-day R$^2$ and MAE vs test-ride duration, 2026-12-04.}
+\end{figure}
+\clearpage
+
+\section*{Run 2026-12-04: PHR model, leave-one-day-out (40 train, 1 test, 41 folds)}
+\begin{tabular}{lrrr}
+\toprule
+Setup & \#feat & $R^2$ median (IQR) & MAE bpm median (IQR) \\
+\midrule
+A & 6 & $0.866$ (0.100) & $5.23$ (1.93) \\
+A+B & 26 & $0.876$ (0.095) & $4.79$ (2.15) \\
+A+C & 16 & $0.850$ (0.162) & $5.40$ (2.44) \\
+A+B+C & 36 & $0.888$ (0.137) & $4.76$ (2.11) \\
+\bottomrule
+\end{tabular}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.49\textwidth]{pdf_mae_2026-12-04.png}
+\includegraphics[width=0.49\textwidth]{pdf_r2_2026-12-04.png}
+\caption{Per-day MAE and $R^2$ distributions, 2026-12-04. R$^2$ axis clipped at -0.5.}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\textwidth]{metric_vs_duration_2026-12-04.png}
+\caption{Per-day R$^2$ and MAE vs test-ride duration, 2026-12-04.}
+\end{figure}
+\clearpage
+
 \end{document}

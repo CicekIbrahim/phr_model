@@ -1,7 +1,7 @@
 """
 run_experiment.py:  the feature-group experiment 
 
-Four setups each run LODO:
+Four setups each run LODO (add --fresh to rerun setups that are already saved):
     A       sensor data + CPP
     A+B     + all computed features 
     A+C     + weather
@@ -13,42 +13,38 @@ import pandas as pd
 
 import config
 from src import experiment
+from src.kernel import TrainKernel
 
-#  feature groups 
-GROUP_A = [  # sensor data + CPP
-    "convolved_pedal_power", "elevation", "distance", "speed", "cadence", "temperature",
-]
-GROUP_B = [  # everything computed
-    "grade", "slope_rolling", "slope_change", "altitude_change", "altitude_rolling",
-    "cumulative_power", "cumulative_hr", "cumulative_gain", "duration_s",
-    "avg_power_10min", "avg_power_20min", "avg_power_30min",
-    "avg_power_40min", "avg_power_50min", "avg_power_60min",
-    "accumulated_power_600", "accumulated_power_1200", "accumulated_power_1800",
-    "accumulated_power_2400", "accumulated_power_3000", "accumulated_power_3600",
-]
-GROUP_C = [  # weather
-    "w_temp", "w_humidity", "w_dewpoint", "w_windspeed", "w_winddir",
-    "w_solar", "w_cloudcover", "w_precip", "w_pressure", "w_windgust",
-]
-
+# feature groups live in config.py
 SETUPS = {
-    "A":     GROUP_A,
-    "A+B":   GROUP_A + GROUP_B,
-    "A+C":   GROUP_A + GROUP_C,
-    "A+B+C": GROUP_A + GROUP_B + GROUP_C,
+    "A":     config.GROUP_A,
+    "A+B":   config.GROUP_A + config.GROUP_B,
+    "A+C":   config.GROUP_A + config.GROUP_C,
+    "A+B+C": config.GROUP_A + config.GROUP_B + config.GROUP_C,
 }
 
 
 def main():
-    feat_path = config.PROCESSED / "phr_features.parquet"
+    feat_path = config.PROCESSED / config.FEATURES_FILE
     if not feat_path.exists():
         sys.exit(f"Missing {feat_path}. Run `python run.py` first to build the features.")
 
     df = pd.read_parquet(feat_path)
-    print(f"Loaded {len(df)} rows, {df['session_id'].nunique()} days\n")
+    print(f"Loaded {len(df)} rows, {df['session_id'].nunique()} days, kernel fit '{config.KERNEL_FIT}'\n")
+
+    kernel = None
+    if config.KERNEL_FIT == "train":
+        hist_path = config.PROCESSED / config.HISTORY_FILE
+        if not hist_path.exists() or "row_in_session" not in df.columns:
+            sys.exit(f"Missing {hist_path.name} or row_in_session. Run `python run.py` again first.")
+        kernel = TrainKernel(pd.read_parquet(hist_path), df, "power", config.TARGET,
+                             config.WINDOW, config.POLY_DEG)
 
     out_dir = config.ROOT / "outputs" / "experiment"
-    summ, _ = experiment.run_setups(df, SETUPS, config.TARGET, config.XGB_PARAMS, out_dir)
+    summ, _ = experiment.run_setups(df, SETUPS, config.TARGET, config.XGB_PARAMS, out_dir,
+                                    unit=config.UNIT, title=f"{config.MODEL_NAME} model",
+                                    kernel=kernel, kernel_fit=config.KERNEL_FIT,
+                                    resume="--fresh" not in sys.argv)
 
     print("\n=== SUMMARY ===")
     print(summ.to_string(index=False))
